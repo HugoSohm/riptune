@@ -17,6 +17,10 @@ fn sanitize_folder_name(name: &str) -> String {
         .to_string()
 }
 
+/// Prefers HLS audio: YouTube intermittently answers HTTP 403 on direct HTTPS streams
+/// when no JavaScript runtime is available. Other sites fall back to the best audio.
+const AUDIO_FORMAT_SELECTOR: &str = "bestaudio[protocol^=m3u8]/bestaudio/best";
+
 /// Prepares a hidden Command object for yt-dlp binary
 fn prepare_yt_dlp_command(
     app_handle: &tauri::AppHandle,
@@ -153,8 +157,10 @@ fn spawn_yt_dlp(
     cmd.arg("--ffmpeg-location")
         .arg(bin_dir)
         .arg("--embed-metadata")
-        .arg("--extractor-args")
-        .arg("youtube:player_client=android,web")
+        .arg("-f")
+        .arg(AUDIO_FORMAT_SELECTOR)
+        // Fail instead of silently producing a truncated track
+        .arg("--abort-on-unavailable-fragments")
         .arg("-x")
         .arg("--audio-format")
         .arg(format_arg);
@@ -281,8 +287,6 @@ pub async fn check_url_info(
 
     let output = cmd
         .arg("--flat-playlist")
-        .arg("--extractor-args")
-        .arg("youtube:player_client=android,web")
         .arg("--print")
         .arg("%(playlist_count)s")
         .arg("--print")

@@ -1,5 +1,11 @@
 # RipTune Changelog
 
+## 1.0.4 (2026-12-16)
+
+### 🎵 Downloads
+- **YouTube Downloads Fixed**: Recent YouTube changes were preventing tracks from being downloaded or analyzed. Both now work reliably again.
+- **No More Incomplete Tracks**: If part of a track cannot be retrieved, RipTune now reports an error instead of saving a shortened file.
+
 ## 1.0.3 (2026-08-19)
 
 ### 🎵 Download & Preferences

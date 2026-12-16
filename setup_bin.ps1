@@ -34,12 +34,10 @@ function Invoke-Download {
     }
 }
 
-# 1. yt-dlp.exe
+# 1. yt-dlp.exe (always refreshed: outdated versions stop working with YouTube)
 $YtDlpUrl = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe"
 $YtDlpPath = Join-Path $BinDir "yt-dlp.exe"
-if (-not (Test-Path $YtDlpPath)) {
-    Invoke-Download -Url $YtDlpUrl -OutFile $YtDlpPath
-}
+Invoke-Download -Url $YtDlpUrl -OutFile $YtDlpPath
 
 # 2. ffmpeg.exe (Simplified: downloading essentials build)
 $FFmpegZipUrl = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
