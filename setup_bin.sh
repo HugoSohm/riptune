@@ -42,16 +42,14 @@ chmod +x "$BIN_DIR/yt-dlp"
 
 # 2. ffmpeg
 if [ "$OS_NAME" == "Darwin" ]; then
-    # Download static macOS build from evermeet.cx
-    FFMPEG_URL="https://evermeet.cx/ffmpeg/getrelease/ffmpeg/zip"
-    download_file "$FFMPEG_URL" "ffmpeg.zip"
-    unzip -o ffmpeg.zip -d "$BIN_DIR"
-    rm ffmpeg.zip
-
-    FFPROBE_URL="https://evermeet.cx/ffmpeg/getrelease/ffprobe/zip"
-    download_file "$FFPROBE_URL" "ffprobe.zip"
-    unzip -o ffprobe.zip -d "$BIN_DIR"
-    rm ffprobe.zip
+    # evermeet.cx is discontinued: use the same builds mirrored by ffmpeg-static.
+    # Intel binaries on purpose: CI also builds the Intel app on Apple Silicon runners.
+    FFMPEG_BASE_URL="https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1"
+    for TOOL in ffmpeg ffprobe; do
+        download_file "$FFMPEG_BASE_URL/$TOOL-darwin-x64.gz" "$TOOL.gz"
+        gunzip -c "$TOOL.gz" > "$BIN_DIR/$TOOL"
+        rm "$TOOL.gz"
+    done
 else
     # Download static Linux build from a more reliable GitHub mirror (ffmpeg-static)
     FFMPEG_URL="https://github.com/eugeneware/ffmpeg-static/releases/download/b5.0.1/linux-x64.gz"
