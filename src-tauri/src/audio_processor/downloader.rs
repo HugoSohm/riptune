@@ -1,6 +1,8 @@
 use crate::audio_processor::models::{
     DownloadArgs, DownloadResponse, DownloadResult, ProcessState, ProgressEvent, UrlInfo,
 };
+use crate::audio_processor::utils::resolve_bin_path;
+use crate::audio_processor::yt_dlp::{resolve_yt_dlp_path, run_with_fallback};
 use std::fs::File;
 use std::io::{BufRead, BufReader, Write};
 use std::process::{Command, Stdio};
@@ -22,14 +24,11 @@ fn sanitize_folder_name(name: &str) -> String {
 const AUDIO_FORMAT_SELECTOR: &str = "bestaudio[protocol^=m3u8]/bestaudio/best";
 
 /// Prepares a hidden Command object for yt-dlp binary
-fn prepare_yt_dlp_command(
-    app_handle: &tauri::AppHandle,
-) -> Result<(Command, std::path::PathBuf), String> {
-    let yt_dlp_path = crate::audio_processor::utils::resolve_bin_path(app_handle, "yt-dlp")?;
-    let mut cmd = Command::new(&yt_dlp_path);
+fn prepare_yt_dlp_command(app_handle: &tauri::AppHandle) -> Result<Command, String> {
+    let mut cmd = Command::new(resolve_yt_dlp_path(app_handle)?);
     crate::audio_processor::utils::hide_window(&mut cmd);
     cmd.env("PYTHONUTF8", "1");
-    Ok((cmd, yt_dlp_path))
+    Ok(cmd)
 }
 
 /// Sets up a temporary cookies JSON file if cookies are provided in args
@@ -142,8 +141,9 @@ fn spawn_yt_dlp(
     args: &DownloadArgs,
     out_template: &str,
 ) -> Result<(std::process::Child, Option<std::path::PathBuf>), String> {
-    let (mut cmd, yt_dlp_path) = prepare_yt_dlp_command(app_handle)?;
-    let bin_dir = yt_dlp_path
+    let mut cmd = prepare_yt_dlp_command(app_handle)?;
+    let ffmpeg_path = resolve_bin_path(app_handle, "ffmpeg")?;
+    let bin_dir = ffmpeg_path
         .parent()
         .ok_or("Could not find binary directory")?;
 
@@ -190,12 +190,10 @@ fn spawn_yt_dlp(
         cmd.arg("--no-playlist");
     }
 
-    let child = cmd
-        .arg(&args.url)
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .map_err(|e| e.to_string())?;
+    cmd.arg(&args.url);
+    let child = run_with_fallback(app_handle, &mut cmd, |cmd| {
+        cmd.stdout(Stdio::piped()).stderr(Stdio::piped()).spawn()
+    })?;
 
     Ok((child, cookie_path))
 }
@@ -282,11 +280,10 @@ pub async fn check_url_info(
     url: String,
     cookies: Option<String>,
 ) -> Result<UrlInfo, String> {
-    let (mut cmd, _) = prepare_yt_dlp_command(&app_handle)?;
+    let mut cmd = prepare_yt_dlp_command(&app_handle)?;
     let cookie_path = setup_cookies(&mut cmd, &cookies, "check")?;
 
-    let output = cmd
-        .arg("--flat-playlist")
+    cmd.arg("--flat-playlist")
         .arg("--print")
         .arg("%(playlist_count)s")
         .arg("--print")
@@ -298,9 +295,8 @@ pub async fn check_url_info(
         .arg("--ignore-errors")
         .arg("--no-warnings")
         .arg("--simulate")
-        .arg(&url)
-        .output()
-        .map_err(|e| e.to_string())?;
+        .arg(&url);
+    let output = run_with_fallback(&app_handle, &mut cmd, Command::output)?;
 
     if let Some(path) = cookie_path {
         let _ = std::fs::remove_file(path);

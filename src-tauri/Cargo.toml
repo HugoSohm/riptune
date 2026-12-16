@@ -1,6 +1,6 @@
 [package]
 name = "riptune"
-version = "1.0.4"
+version = "1.0.5"
 description = "RipTune - Analyze and download music from YouTube"
 authors = ["HugoSohm"]
 edition = "2021"
@@ -38,6 +38,7 @@ rand = "0.10.0"
 base64 = "0.22.1"
 tauri-plugin-process = "2"
 tauri-plugin-deep-link = "2"
+sha2 = "0.11.3"
 
 [target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
 tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }

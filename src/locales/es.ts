@@ -148,6 +148,29 @@ export const es = {
     whatsNew: "¿Qué hay de nuevo?",
     updateAvailable: "Actualización disponible",
   },
+  updateModal: {
+    ytDlpTitle: "¿Actualizar el módulo de descarga?",
+    ytDlpDescription:
+      "La descarga ha fallado y hay una versión más reciente de yt-dlp, el módulo que RipTune utiliza para descargar. Suele solucionar este tipo de problema.",
+    ytDlpNotice:
+      "Se descarga desde la página oficial de yt-dlp. No es necesario reiniciar RipTune.",
+    ytDlpConfirm: "Actualizar y reintentar",
+    title: "Actualización disponible",
+    description:
+      "Una nueva versión de RipTune está lista para instalarse. Actualice para que las descargas sigan funcionando.",
+    titleFailure: "Una actualización puede solucionarlo",
+    descriptionFailure:
+      "Se ha producido un error y su versión de RipTune no está actualizada. Instalar la nueva versión suele solucionar este tipo de problema.",
+    later: "Más tarde",
+    updateNow: "Actualizar",
+    downloading: "Descargando",
+    installing: "Instalando",
+    installError: "No se pudo instalar la actualización",
+    retry: "Reintentar",
+    close: "Cerrar",
+    restartNotice:
+      "RipTune se reiniciará, lo que interrumpe las tareas en curso.",
+  },
   changelogModal: {
     title: "Novedades y Actualizaciones",
     subtitle: "Historial completo de versiones y mejoras de RipTune",

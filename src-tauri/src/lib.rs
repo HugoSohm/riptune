@@ -56,11 +56,7 @@ pub fn run(context: tauri::Context) {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
-        .plugin(
-            tauri_plugin_log::Builder::new()
-                .level(log_level)
-                .build(),
-        )
+        .plugin(tauri_plugin_log::Builder::new().level(log_level).build())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_deep_link::init())
         .manage(audio_processor::ProcessState(std::sync::Mutex::new(
@@ -80,6 +76,8 @@ pub fn run(context: tauri::Context) {
             audio_processor::download_audio,
             audio_processor::check_url_info,
             audio_processor::cancel_download,
+            audio_processor::check_yt_dlp_update,
+            audio_processor::install_yt_dlp_update,
             audio_processor::open_file,
             audio_processor::open_folder,
             audio_processor::delete_file,

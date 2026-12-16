@@ -1,5 +1,12 @@
 # RipTune Changelog
 
+## 1.0.5 (2026-12-16)
+
+### ✨ Updates
+- **Clearer Update Prompt**: When a new version is available, RipTune now tells you with a dedicated window. Choose "Later" and it won't interrupt you again at launch for that version.
+- **Help When Something Fails**: If a download or an analysis fails and a newer version exists, RipTune offers to install it right away, since it often fixes the problem.
+- **Download Module Updates**: When a download fails and RipTune itself is up to date, it can offer to update only its download module, then retry. Nothing is installed without your agreement.
+
 ## 1.0.4 (2026-12-16)
 
 ### 🎵 Downloads

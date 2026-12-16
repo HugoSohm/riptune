@@ -2,12 +2,19 @@ import { getVersion } from "@tauri-apps/api/app";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Bug, Copy, Loader2, Minus, Sparkles, Square, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useUpdaterContext } from "../context/AppContext";
 import { useApp } from "../context/useApp";
-import { useUpdater } from "../hooks/useUpdater";
 
 export default function TitleBar() {
   const { t } = useApp();
-  const { status, progress, errorMessage, installUpdate } = useUpdater();
+  const {
+    update,
+    status,
+    progress,
+    errorMessage,
+    checkForUpdate,
+    openUpdatePrompt,
+  } = useUpdaterContext();
   const appWindow = getCurrentWindow();
   const [version, setVersion] = useState<string>("");
   const [isMaximized, setIsMaximized] = useState(false);
@@ -62,12 +69,7 @@ export default function TitleBar() {
         {status !== "idle" && status !== "checking" && (
           <button
             type="button"
-            onMouseDown={
-              status === "error"
-                ? () => window.location.reload()
-                : installUpdate
-            }
-            disabled={status === "downloading" || status === "installing"}
+            onMouseDown={update ? openUpdatePrompt : checkForUpdate}
             title={errorMessage || undefined}
             className={`ml-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase border transition-all duration-200
               ${
@@ -75,20 +77,18 @@ export default function TitleBar() {
                   ? "bg-violet-500/15 border-violet-500/25 text-violet-300 hover:bg-violet-500 hover:text-white animate-pulse"
                   : status === "error"
                     ? "bg-red-500/10 border-red-500/20 text-red-300 hover:bg-red-500 hover:text-white"
-                    : "bg-white/[0.05] border-white/[0.07] text-slate-400 cursor-wait"
+                    : "bg-white/[0.05] border-white/[0.07] text-slate-400"
               }`}
           >
             {status === "available" ? (
               <>
                 <Sparkles className="w-3 h-3" />
-                <span>
-                  {t.titleBar.updateAvailable || "Mise à jour disponible"}
-                </span>
+                <span>{t.titleBar.updateAvailable}</span>
               </>
             ) : status === "error" ? (
               <>
                 <Bug className="w-3 h-3" />
-                <span>Retry</span>
+                <span>{t.updateModal.retry}</span>
               </>
             ) : (
               <>
@@ -98,7 +98,7 @@ export default function TitleBar() {
                     ? progress > 0
                       ? `${progress}%`
                       : "…"
-                    : "Installing"}
+                    : t.updateModal.installing}
                 </span>
               </>
             )}

@@ -7,6 +7,7 @@ import DeleteModal from "./components/DeleteModal";
 import Notifications from "./components/Notifications";
 import Sidebar from "./components/Sidebar";
 import TitleBar from "./components/TitleBar";
+import UpdateModal from "./components/UpdateModal";
 import { AppProvider } from "./context/AppContext";
 import { useApp } from "./context/useApp";
 import { useDeepLink } from "./hooks/useDeepLink";
@@ -76,6 +77,7 @@ function AppContent() {
       <DeleteModal />
       <BugReportModal />
       <ChangelogModal />
+      <UpdateModal />
     </div>
   );
 }

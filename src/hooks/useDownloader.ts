@@ -4,6 +4,7 @@ import {
   useHistoryContext,
   useNotificationsContext,
   useUIContext,
+  useUpdaterContext,
 } from "../context/AppContext";
 import type { HistoryEntry } from "../types";
 import { trackEvent } from "../utils/analytics";
@@ -32,6 +33,7 @@ export function useDownloader() {
   const { addNotification, clearNotificationsFor } = useNotificationsContext();
   const { updateHistory, setLatest, setLatestPlaylist } = useHistoryContext();
   const { processFile } = useAudioProcessor();
+  const { suggestUpdateAfterFailedDownload } = useUpdaterContext();
 
   const formatDownloadError = (
     errStr: string,
@@ -115,6 +117,16 @@ export function useDownloader() {
       return;
     }
 
+    const retry = () => {
+      void handleDownload(
+        targetUrl,
+        targetShouldDownload,
+        targetAutoAnalyze,
+        overrideId,
+        downloadPlaylist,
+      );
+    };
+
     const taskId = overrideId || crypto.randomUUID();
     setPlaylistProgress(null);
     addActiveTask(taskId, "download");
@@ -140,6 +152,7 @@ export function useDownloader() {
           clearNotificationsFor(t.notifications.fetchingPlaylist);
           const errStr = e?.toString() || "";
           addNotification(formatDownloadError(errStr, true), "error");
+          void suggestUpdateAfterFailedDownload(retry);
           return; // Stop — don't attempt to download a broken playlist
         }
       }
@@ -306,6 +319,7 @@ export function useDownloader() {
           : formatDownloadError(errStr, isPlaylist && downloadPlaylist),
         isCancel ? "info" : "error",
       );
+      if (!isCancel) void suggestUpdateAfterFailedDownload(retry);
       setPlaylistProgress(null);
     } finally {
       removeActiveTask(taskId);

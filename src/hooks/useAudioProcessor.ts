@@ -4,6 +4,7 @@ import {
   useHistoryContext,
   useNotificationsContext,
   useUIContext,
+  useUpdaterContext,
 } from "../context/AppContext";
 import type { HistoryEntry } from "../types";
 import { trackEvent } from "../utils/analytics";
@@ -15,6 +16,7 @@ export function useAudioProcessor() {
   const { partialAnalysis } = useConfigContext();
   const { addNotification, removeNotification } = useNotificationsContext();
   const { updateHistory, setLatest } = useHistoryContext();
+  const { suggestUpdateAfterFailure } = useUpdaterContext();
 
   const processFile = async (
     filepath: string,
@@ -147,6 +149,8 @@ export function useAudioProcessor() {
           : `${t.notifications.errorAnalysis}: ${error}`,
         "error",
       );
+      // A missing local file is not something an update can fix
+      if (!isNotFound) void suggestUpdateAfterFailure();
     } finally {
       removeActiveTask(taskId);
     }
